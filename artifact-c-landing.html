@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>VeriAI — Kiểm định AI output tự động</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0C0E1E;color:#D0D4E8;min-height:100vh}
+
+/* nav */
+nav{display:flex;align-items:center;padding:16px 48px;border-bottom:1px solid #1E1F2A;position:sticky;top:0;background:#0C0E1Eee;backdrop-filter:blur(12px);z-index:10}
+.logo{font-size:18px;font-weight:700;color:#fff}.logo span{color:#4A9FD8}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:16px}
+.nav-link{font-size:13px;color:#8890A0;cursor:pointer}
+.nav-cta{padding:7px 16px;background:#4A9FD8;color:#fff;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none}
+
+/* hero */
+.hero{max-width:720px;margin:0 auto;padding:96px 24px 64px;text-align:center}
+.hero-badge{display:inline-block;font-size:11px;font-weight:600;color:#4A9FD8;background:#4A9FD815;border:1px solid #4A9FD830;padding:4px 12px;border-radius:20px;margin-bottom:20px;letter-spacing:.04em}
+.hero h1{font-size:48px;font-weight:800;line-height:1.15;color:#fff;margin-bottom:16px;letter-spacing:-.02em}
+.hero h1 span{color:#4A9FD8}
+.hero p{font-size:17px;color:#8890A0;line-height:1.7;margin-bottom:36px;max-width:520px;margin-left:auto;margin-right:auto}
+.hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.btn-primary{padding:13px 28px;background:#4A9FD8;color:#fff;border:none;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;transition:background .15s}
+.btn-primary:hover{background:#3A8FC8}
+.btn-secondary{padding:13px 28px;background:transparent;color:#D0D4E8;border:1.5px solid #252530;border-radius:9px;font-size:15px;font-weight:600;cursor:pointer;transition:all .15s}
+.btn-secondary:hover{border-color:#4A9FD8;color:#4A9FD8}
+.hero-note{font-size:12px;color:#50506A}
+
+/* demo box */
+.demo-box{max-width:680px;margin:0 auto 80px;background:#131720;border:1px solid #252530;border-radius:14px;overflow:hidden}
+.demo-header{padding:12px 16px;border-bottom:1px solid #252530;display:flex;align-items:center;gap:8px}
+.demo-dot{width:10px;height:10px;border-radius:50%}
+.demo-title{font-size:12px;color:#50506A;margin-left:4px}
+.demo-body{padding:20px}
+.demo-claim{font-size:13px;color:#8890A0;margin-bottom:16px;padding:10px 12px;background:#0E0F14;border-radius:7px;border:1px solid #1E1F2A;line-height:1.6}
+.demo-claim strong{color:#D0D4E8}
+.demo-agents{display:flex;gap:8px;margin-bottom:14px}
+.agent-chip{padding:4px 10px;border-radius:20px;font-size:10px;font-weight:600;display:flex;align-items:center;gap:4px}
+.demo-result{display:flex;align-items:center;gap:16px;padding:14px;background:#0E0F14;border-radius:8px;border:1px solid #1E1F2A}
+.result-score{font-size:32px;font-weight:700;font-family:monospace;color:#4CAF7C;flex-shrink:0}
+.result-info{}
+.result-verdict{font-size:11px;font-weight:700;color:#4CAF7C;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+.result-text{font-size:12px;color:#8890A0;line-height:1.5}
+
+/* features */
+.features{max-width:900px;margin:0 auto 80px;padding:0 24px}
+.section-label{text-align:center;font-size:11px;font-weight:700;color:#4A9FD8;letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px}
+.section-title{text-align:center;font-size:28px;font-weight:700;color:#fff;margin-bottom:48px}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.feat-card{background:#131720;border:1px solid #252530;border-radius:12px;padding:20px}
+.feat-icon{font-size:24px;margin-bottom:12px}
+.feat-title{font-size:14px;font-weight:600;color:#fff;margin-bottom:6px}
+.feat-desc{font-size:12px;color:#8890A0;line-height:1.6}
+
+/* use cases */
+.use-section{max-width:900px;margin:0 auto 80px;padding:0 24px}
+.use-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.use-card{background:#131720;border:1px solid #252530;border-radius:10px;padding:16px;cursor:pointer;transition:border-color .15s}
+.use-card:hover{border-color:#4A9FD8}
+.use-who{font-size:10px;font-weight:700;color:#4A9FD8;text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
+.use-title{font-size:13px;font-weight:600;color:#fff;margin-bottom:4px}
+.use-desc{font-size:11px;color:#8890A0;line-height:1.5}
+
+/* fake door gate */
+.gate{max-width:560px;margin:0 auto 80px;background:#131720;border:1px solid #252530;border-radius:16px;padding:36px;text-align:center}
+.gate.hidden{display:none}
+.gate-title{font-size:22px;font-weight:700;color:#fff;margin-bottom:8px}
+.gate-sub{font-size:14px;color:#8890A0;margin-bottom:24px;line-height:1.6}
+.gate-form{display:flex;gap:8px;margin-bottom:12px}
+.gate-input{flex:1;padding:11px 14px;background:#0E0F14;border:1.5px solid #252530;border-radius:8px;color:#D0D4E8;font-size:14px;outline:none;transition:border-color .15s}
+.gate-input:focus{border-color:#4A9FD8}
+.gate-btn{padding:11px 20px;background:#4A9FD8;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.gate-note{font-size:11px;color:#50506A}
+
+/* result gate */
+.gate-result{max-width:560px;margin:0 auto 80px;background:#0C1A10;border:1px solid #1A3020;border-radius:16px;padding:36px;text-align:center;display:none}
+.gate-result.show{display:block}
+.gate-result-title{font-size:18px;font-weight:700;color:#4CAF7C;margin-bottom:8px}
+.gate-result-sub{font-size:13px;color:#8890A0;line-height:1.7;margin-bottom:20px}
+.followup-q{font-size:13px;font-weight:600;color:#D0D4E8;margin-bottom:10px}
+.followup-opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:20px}
+.fopt{padding:6px 14px;border:1.5px solid #252530;border-radius:20px;font-size:12px;color:#8890A0;cursor:pointer;transition:all .15s}
+.fopt:hover,.fopt.active{border-color:#4A9FD8;color:#4A9FD8;background:#4A9FD810}
+.followup-q2{font-size:13px;font-weight:600;color:#D0D4E8;margin-bottom:10px}
+.price-opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:20px}
+.popt{padding:6px 14px;border:1.5px solid #252530;border-radius:20px;font-size:12px;color:#8890A0;cursor:pointer;transition:all .15s}
+.popt:hover,.popt.active{border-color:#4CAF7C;color:#4CAF7C;background:#4CAF7C10}
+.submit2-btn{padding:10px 24px;background:#4CAF7C;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
+
+/* fake door note */
+.fd-note{position:fixed;bottom:16px;right:16px;background:#1A1A28;border:1px solid #252530;border-radius:8px;padding:10px 14px;font-size:11px;color:#50506A;max-width:220px;line-height:1.5}
+.fd-note strong{color:#4A9FD8}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Veri<span>AI</span></div>
+  <div class="nav-right">
+    <span class="nav-link">Tính năng</span>
+    <span class="nav-link">Use cases</span>
+    <button class="nav-cta" onclick="scrollToGate()">Dùng thử miễn phí →</button>
+  </div>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-badge">🔬 AI Output Auditing · Multi-Agent Debate</div>
+  <h1>Kiểm định AI output<br>bằng <span>chính AI</span></h1>
+  <p>Thay vì tự search Google để verify từng claim, hãy để VeriAI deploy nhiều AI agent tranh luận và cho ra phán quyết trong vài giây.</p>
+  <div class="hero-actions">
+    <button class="btn-primary" onclick="scrollToGate()">Dùng thử miễn phí</button>
+    <button class="btn-secondary" onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">Xem demo ↓</button>
+  </div>
+  <p class="hero-note">Không cần credit card · Kết quả trong &lt; 30 giây</p>
+</div>
+
+<!-- Demo mockup -->
+<div class="demo-box" id="demo">
+  <div class="demo-header">
+    <div class="demo-dot" style="background:#FF5F57"></div>
+    <div class="demo-dot" style="background:#FFBD2E"></div>
+    <div class="demo-dot" style="background:#28CA41"></div>
+    <span class="demo-title">VeriAI — Đang kiểm định...</span>
+  </div>
+  <div class="demo-body">
+    <div class="demo-claim"><strong>Claim:</strong> "Vitamin C liều cao giúp ngăn ngừa cảm cúm hiệu quả hơn vaccine theo nhiều nghiên cứu khoa học."</div>
+    <div class="demo-agents">
+      <div class="agent-chip" style="background:#4A9FD815;color:#4A9FD8;border:1px solid #4A9FD830">⚔ Defender</div>
+      <div class="agent-chip" style="background:#E0555515;color:#E05555;border:1px solid #E0555530">🛡 Challenger</div>
+      <div class="agent-chip" style="background:#4CAF7C15;color:#4CAF7C;border:1px solid #4CAF7C30">⚖ Judge</div>
+      <div class="agent-chip" style="background:#F0A04015;color:#F0A040;border:1px solid #F0A04030">🔍 Source Scorer</div>
+    </div>
+    <div class="demo-result">
+      <div class="result-score">21</div>
+      <div class="result-info">
+        <div class="result-verdict">✗ REFUTED</div>
+        <div class="result-text">Không có bằng chứng khoa học đủ mạnh. Cochrane Review 2013 cho thấy Vitamin C không giảm tỷ lệ cảm cúm ở dân số chung. Claim so sánh sai với vaccine vốn nhắm vào virus influenza khác nhau.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Features -->
+<div class="features">
+  <div class="section-label">Tại sao VeriAI</div>
+  <div class="section-title">Không chỉ là 1 AI — là tranh luận thật</div>
+  <div class="feat-grid">
+    <div class="feat-card">
+      <div class="feat-icon">⚡</div>
+      <div class="feat-title">Multi-Agent Debate</div>
+      <div class="feat-desc">Defender bảo vệ claim, Challenger phản biện, Judge phán quyết — như một hội đồng thẩm định thật sự.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🔍</div>
+      <div class="feat-title">Web Evidence Search</div>
+      <div class="feat-desc">Tự động search và score các nguồn bằng chứng từ web. Không bịa số liệu, chỉ dùng nguồn có thật.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📊</div>
+      <div class="feat-title">Điểm tin cậy 0–100</div>
+      <div class="feat-desc">Kết quả ra điểm số + verdict rõ ràng: SUPPORTED / INSUFFICIENT / REFUTED. Dễ đọc, dễ hành động.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📁</div>
+      <div class="feat-title">Upload tài liệu</div>
+      <div class="feat-desc">Upload PDF, DOCX, hoặc paste URL để agent dùng làm context khi kiểm định claim chuyên ngành.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🔄</div>
+      <div class="feat-title">Multi-round Debate</div>
+      <div class="feat-desc">Debate nhiều vòng cho đến khi có đủ bằng chứng để kết luận. Không bỏ sót góc nhìn.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📜</div>
+      <div class="feat-title">Lịch sử kiểm định</div>
+      <div class="feat-desc">Toàn bộ audit history được lưu lại. Tìm kiếm, export, và chia sẻ kết quả với team dễ dàng.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Use cases -->
+<div class="use-section">
+  <div class="section-label">Dành cho ai</div>
+  <div class="section-title">Ai cần kiểm định AI output?</div>
+  <div class="use-grid">
+    <div class="use-card">
+      <div class="use-who">Researcher / Sinh viên</div>
+      <div class="use-title">Verify claim trong paper</div>
+      <div class="use-desc">Check output của ChatGPT trước khi dùng vào báo cáo. Tránh hallucination không cần thiết.</div>
+    </div>
+    <div class="use-card">
+      <div class="use-who">Content Creator</div>
+      <div class="use-title">Fact-check bài viết AI</div>
+      <div class="use-desc">Check số liệu, trích dẫn, và claim trong bài AI-generated trước khi publish.</div>
+    </div>
+    <div class="use-card">
+      <div class="use-who">Marketing / Business</div>
+      <div class="use-title">Kiểm định claim sản phẩm</div>
+      <div class="use-desc">Đảm bảo claim marketing không bị phóng đại hay vi phạm quy định quảng cáo.</div>
+    </div>
+    <div class="use-card">
+      <div class="use-who">Giáo viên / Học viên</div>
+      <div class="use-title">Dạy critical thinking</div>
+      <div class="use-desc">Dùng kết quả debate như công cụ dạy học viên phân biệt nguồn đáng tin và không đáng tin.</div>
+    </div>
+    <div class="use-card">
+      <div class="use-who">Developer / Engineer</div>
+      <div class="use-title">Audit technical claim</div>
+      <div class="use-desc">Verify claim kỹ thuật trong tài liệu, blog, hoặc output của AI coding assistant.</div>
+    </div>
+    <div class="use-card">
+      <div class="use-who">Nhà báo / Editor</div>
+      <div class="use-title">Fact-check nhanh</div>
+      <div class="use-desc">Cross-check thông tin trước khi publish. Lưu lại audit trail để minh bạch với độc giả.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Fake door CTA -->
+<div class="gate" id="gate">
+  <div class="gate-title">Bắt đầu kiểm định miễn phí</div>
+  <div class="gate-sub">Nhập email để nhận early access.<br>Team sẽ gửi link trong 24 giờ.</div>
+  <div class="gate-form">
+    <input class="gate-input" type="email" id="email-input" placeholder="email@example.com" />
+    <button class="gate-btn" onclick="submitEmail()">Đăng ký →</button>
+  </div>
+  <p class="gate-note">Không spam. Không share email với bên thứ ba.</p>
+</div>
+
+<div class="gate-result" id="gate-result">
+  <div class="gate-result-title">✓ Đã đăng ký thành công!</div>
+  <div class="gate-result-sub">Team sẽ gửi link early access trong 24 giờ.<br>Trong khi chờ — giúp mình 2 câu hỏi nhanh nhé:</div>
+
+  <div class="followup-q">Bạn chủ yếu muốn kiểm định loại nội dung gì?</div>
+  <div class="followup-opts">
+    <div class="fopt" onclick="pick(this,'type')">Bài viết / Blog AI</div>
+    <div class="fopt" onclick="pick(this,'type')">Báo cáo / Paper</div>
+    <div class="fopt" onclick="pick(this,'type')">Claim sản phẩm</div>
+    <div class="fopt" onclick="pick(this,'type')">Tin tức</div>
+    <div class="fopt" onclick="pick(this,'type')">Code / Technical</div>
+  </div>
+
+  <div class="followup-q2">Bạn sẵn sàng trả bao nhiêu nếu VeriAI giúp tiết kiệm 30 phút/ngày?</div>
+  <div class="price-opts">
+    <div class="popt" onclick="pick(this,'price')">$0 — Chỉ dùng free</div>
+    <div class="popt" onclick="pick(this,'price')">$5–10 / tháng</div>
+    <div class="popt" onclick="pick(this,'price')">$10–20 / tháng</div>
+    <div class="popt" onclick="pick(this,'price')">$20–50 / tháng</div>
+  </div>
+
+  <button class="submit2-btn" onclick="submitFollowup()">Gửi →</button>
+</div>
+
+<!-- Artifact label -->
+<div class="fd-note">
+  <strong>Artifact C — Fake Door</strong><br>
+  Landing page này dùng để đo demand thật. Click "Đăng ký" → thu email + 2 câu hỏi WTP. Không có backend thật.
+</div>
+
+<script>
+const picks = {type: null, price: null};
+let emailCount = 0;
+
+function scrollToGate() {
+  document.getElementById('gate').scrollIntoView({behavior:'smooth'});
+}
+
+function submitEmail() {
+  const email = document.getElementById('email-input').value.trim();
+  if (!email || !email.includes('@')) {
+    document.getElementById('email-input').style.borderColor = '#E05555';
+    return;
+  }
+  emailCount++;
+  document.getElementById('gate').classList.add('hidden');
+  document.getElementById('gate-result').classList.add('show');
+  window.scrollTo({top: document.body.scrollHeight, behavior:'smooth'});
+  // In real test: would POST to Google Sheet / Airtable
+  console.log('[FakeDoor] Email captured:', email, '| Count:', emailCount);
+}
+
+function pick(el, group) {
+  document.querySelectorAll(group === 'type' ? '.fopt' : '.popt')
+    .forEach(e => e.classList.remove('active'));
+  el.classList.add('active');
+  picks[group] = el.textContent;
+}
+
+function submitFollowup() {
+  console.log('[FakeDoor] Followup:', picks);
+  document.getElementById('gate-result').innerHTML = `
+    <div class="gate-result-title">🙏 Cảm ơn bạn rất nhiều!</div>
+    <div class="gate-result-sub">
+      Loại nội dung: <strong style="color:#4A9FD8">${picks.type || 'Chưa chọn'}</strong><br>
+      Sẵn sàng trả: <strong style="color:#4CAF7C">${picks.price || 'Chưa chọn'}</strong><br><br>
+      Team sẽ gửi early access link sớm nhé! 🚀
+    </div>
+  `;
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VeriAI — User Test: Bạn tin format kết quả nào nhất?</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #F5F6FA; color: #1C2038; }
+
+  /* ── Header ── */
+  .header { background: #fff; border-bottom: 1px solid #DDE0EE; padding: 18px 32px; display: flex; align-items: center; gap: 12px; }
+  .logo { font-size: 18px; font-weight: 700; color: #0C0E1E; }
+  .logo span { color: #4A9FD8; }
+  .tag { font-size: 11px; background: #4A9FD815; color: #4A9FD8; border: 1px solid #4A9FD830; padding: 3px 8px; border-radius: 20px; font-weight: 600; }
+  .subtitle { margin-left: auto; font-size: 13px; color: #686B94; }
+
+  /* ── Claim box ── */
+  .claim-box { max-width: 860px; margin: 32px auto 0; background: #fff; border: 1px solid #DDE0EE; border-radius: 12px; padding: 20px 24px; }
+  .claim-label { font-size: 10px; font-weight: 700; letter-spacing: .08em; color: #9498BC; text-transform: uppercase; margin-bottom: 8px; }
+  .claim-text { font-size: 15px; font-weight: 500; line-height: 1.6; color: #0C0E1E; }
+
+  /* ── Question ── */
+  .question { max-width: 860px; margin: 28px auto 4px; font-size: 14px; font-weight: 600; color: #424878; text-align: center; }
+  .question-sub { max-width: 860px; margin: 0 auto 24px; font-size: 12px; color: #9498BC; text-align: center; }
+
+  /* ── Cards ── */
+  .cards { max-width: 1100px; margin: 0 auto 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 0 24px; }
+  .card { background: #fff; border: 2px solid #DDE0EE; border-radius: 14px; overflow: hidden; transition: border-color .2s, box-shadow .2s; cursor: pointer; }
+  .card:hover { border-color: #4A9FD8; box-shadow: 0 4px 20px rgba(74,159,216,.12); }
+  .card.selected { border-color: #4A9FD8; box-shadow: 0 0 0 3px rgba(74,159,216,.18); }
+
+  .card-header { padding: 14px 16px; border-bottom: 1px solid #EEF0F6; display: flex; align-items: center; justify-content: space-between; }
+  .card-label { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .card-body { padding: 16px; }
+
+  /* Format A — Score only */
+  .score-ring { width: 80px; height: 80px; margin: 12px auto 16px; position: relative; }
+  .score-ring svg { transform: rotate(-90deg); }
+  .score-num { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: monospace; }
+  .score-big { font-size: 24px; font-weight: 700; color: #4CAF7C; line-height: 1; }
+  .score-max { font-size: 9px; color: #9498BC; }
+  .verdict-badge { text-align: center; margin: 4px 0 16px; }
+  .badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+  .badge-green { background: #4CAF7C18; color: #2E7D52; border: 1px solid #4CAF7C40; }
+  .badge-red { background: #E0555518; color: #C0292A; border: 1px solid #E0555540; }
+  .badge-amber { background: #F0A04018; color: #B06800; border: 1px solid #F0A04040; }
+  .reason { font-size: 12px; color: #686B94; line-height: 1.6; text-align: center; padding: 0 4px; }
+
+  /* Format B — Summary */
+  .summary-score { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .ss-num { font-size: 36px; font-weight: 700; font-family: monospace; color: #4CAF7C; }
+  .ss-info { display: flex; flex-col; flex-direction: column; gap: 3px; }
+  .ss-label { font-size: 10px; color: #9498BC; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+  .ss-verdict { font-size: 12px; font-weight: 600; color: #2E7D52; }
+  .divider { height: 1px; background: #EEF0F6; margin: 12px 0; }
+  .short-reason { font-size: 12px; color: #424878; line-height: 1.6; margin-bottom: 12px; }
+  .finding { display: flex; gap-8: 8px; gap: 8px; align-items: flex-start; margin-bottom: 8px; }
+  .finding-dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+  .finding-text { font-size: 11px; color: #686B94; line-height: 1.5; }
+  .reviewer-row { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
+  .rev-avatar { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 700; color: #fff; flex-shrink: 0; }
+  .rev-name { font-size: 10px; color: #9498BC; }
+  .rev-score { font-size: 10px; font-weight: 700; font-family: monospace; margin-left: auto; }
+
+  /* Format C — Full debate */
+  .round-tab { display: flex; gap: 4px; margin-bottom: 12px; }
+  .rtab { font-size: 10px; padding: 3px 8px; border-radius: 20px; border: 1px solid #DDE0EE; color: #9498BC; cursor: pointer; }
+  .rtab.active { background: #4A9FD815; color: #4A9FD8; border-color: #4A9FD840; font-weight: 600; }
+  .bubble { border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: 11px; line-height: 1.6; }
+  .bubble-def { background: rgba(74,159,216,.07); border: 1px solid rgba(74,159,216,.18); border-radius: 10px 10px 10px 2px; }
+  .bubble-cha { background: rgba(224,85,85,.07); border: 1px solid rgba(224,85,85,.18); border-radius: 10px 10px 2px 10px; margin-left: 16px; }
+  .bubble-role { font-size: 9px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
+  .bubble-def .bubble-role { color: #4A9FD8; }
+  .bubble-cha .bubble-role { color: #E05555; }
+  .bubble-text { color: #424878; }
+  .judge-box { background: #F5F6FA; border: 1px solid #DDE0EE; border-radius: 8px; padding: 10px 12px; margin-top: 4px; }
+  .judge-label { font-size: 9px; font-weight: 700; color: #9498BC; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+  .judge-text { font-size: 11px; color: #424878; line-height: 1.5; }
+
+  /* ── Vote section ── */
+  .vote { max-width: 860px; margin: 0 auto 48px; background: #fff; border: 1px solid #DDE0EE; border-radius: 12px; padding: 24px; }
+  .vote-title { font-size: 14px; font-weight: 600; color: #0C0E1E; margin-bottom: 16px; }
+  .vote-options { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+  .vote-btn { padding: 8px 18px; border-radius: 8px; border: 1.5px solid #DDE0EE; font-size: 13px; font-weight: 500; color: #424878; background: #fff; cursor: pointer; transition: all .15s; }
+  .vote-btn:hover { border-color: #4A9FD8; color: #4A9FD8; background: #4A9FD808; }
+  .vote-btn.active { border-color: #4A9FD8; background: #4A9FD815; color: #4A9FD8; font-weight: 600; }
+  .vote-q { font-size: 12px; color: #686B94; margin-bottom: 8px; font-weight: 500; }
+  .vote-price { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .price-btn { padding: 6px 14px; border-radius: 8px; border: 1.5px solid #DDE0EE; font-size: 12px; color: #424878; background: #fff; cursor: pointer; transition: all .15s; }
+  .price-btn:hover { border-color: #4CAF7C; color: #2E7D52; }
+  .price-btn.active { border-color: #4CAF7C; background: #4CAF7C12; color: #2E7D52; font-weight: 600; }
+  .submit-row { display: flex; align-items: center; gap: 12px; }
+  .submit-btn { padding: 10px 24px; background: #4A9FD8; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .15s; }
+  .submit-btn:hover { background: #3A8FC8; }
+  .submit-note { font-size: 11px; color: #9498BC; }
+
+  /* ── Result ── */
+  .result-box { display: none; max-width: 860px; margin: 0 auto 48px; background: #EDF7F0; border: 1px solid #8EC8A0; border-radius: 12px; padding: 24px; }
+  .result-box.show { display: block; }
+  .result-title { font-size: 15px; font-weight: 700; color: #183A20; margin-bottom: 8px; }
+  .result-text { font-size: 13px; color: #2A5030; line-height: 1.7; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="logo">Veri<span>AI</span></div>
+  <div class="tag">User Test · Day 17</div>
+  <div class="subtitle">Không có đáp án đúng sai — chỉ cần trả lời thật</div>
+</div>
+
+<!-- Claim -->
+<div class="claim-box">
+  <div class="claim-label">Claim đang được kiểm định</div>
+  <div class="claim-text">
+    "Gradient descent luôn hội tụ về global minimum nếu learning rate đủ nhỏ và hàm loss là convex."
+  </div>
+</div>
+
+<!-- Question -->
+<div class="question">3 format kết quả dưới đây — bạn tin cái nào nhất?</div>
+<div class="question-sub">Click vào card để xem chi tiết · Sau đó vote ở phần bên dưới</div>
+
+<!-- 3 Format Cards -->
+<div class="cards">
+
+  <!-- FORMAT A: Score only -->
+  <div class="card" id="card-a" onclick="selectCard('a')">
+    <div class="card-header">
+      <span class="card-label" style="color:#9498BC">Format A</span>
+      <span style="font-size:11px;color:#9498BC">Điểm + Verdict</span>
+    </div>
+    <div class="card-body">
+      <div class="score-ring">
+        <svg width="80" height="80">
+          <circle cx="40" cy="40" r="32" fill="none" stroke="#EEF0F6" stroke-width="9"/>
+          <circle cx="40" cy="40" r="32" fill="none" stroke="#4CAF7C" stroke-width="9"
+            stroke-dasharray="168 33" stroke-linecap="round"/>
+        </svg>
+        <div class="score-num">
+          <span class="score-big">84</span>
+          <span class="score-max">/100</span>
+        </div>
+      </div>
+      <div class="verdict-badge"><span class="badge badge-green">✓ SUPPORTED</span></div>
+      <p class="reason">Claim này được hỗ trợ bởi bằng chứng khoa học. Tuy nhiên cần lưu ý điều kiện convexity.</p>
+    </div>
+  </div>
+
+  <!-- FORMAT B: Summary + reviewers -->
+  <div class="card" id="card-b" onclick="selectCard('b')">
+    <div class="card-header">
+      <span class="card-label" style="color:#686B94">Format B</span>
+      <span style="font-size:11px;color:#9498BC">Tóm tắt + Reviewers</span>
+    </div>
+    <div class="card-body">
+      <div class="summary-score">
+        <div class="ss-num">84</div>
+        <div class="ss-info">
+          <span class="ss-label">Độ tin cậy</span>
+          <span class="ss-verdict">✓ Supported — Cần lưu ý</span>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <p class="short-reason">Claim đúng về mặt toán học trong điều kiện convex. Tuy nhiên hầu hết bài toán thực tế là non-convex.</p>
+      <div class="finding">
+        <div class="finding-dot" style="background:#4CAF7C"></div>
+        <div class="finding-text">Đúng: loss convex + lr đủ nhỏ → hội tụ (Cauchy 1847, Rumelhart 1986)</div>
+      </div>
+      <div class="finding">
+        <div class="finding-dot" style="background:#F0A040"></div>
+        <div class="finding-text">Cảnh báo: Deep learning = non-convex, claim không áp dụng trực tiếp</div>
+      </div>
+      <div class="divider"></div>
+      <div class="reviewer-row">
+        <div class="rev-avatar" style="background:#4A9FD8">Acc</div>
+        <span class="rev-name">Accuracy Reviewer</span>
+        <span class="rev-score" style="color:#4CAF7C">88</span>
+      </div>
+      <div class="reviewer-row">
+        <div class="rev-avatar" style="background:#6B5CE7">Sci</div>
+        <span class="rev-name">Science Reviewer</span>
+        <span class="rev-score" style="color:#4CAF7C">82</span>
+      </div>
+      <div class="reviewer-row">
+        <div class="rev-avatar" style="background:#F0A040">Ctx</div>
+        <span class="rev-name">Context Reviewer</span>
+        <span class="rev-score" style="color:#F0A040">76</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORMAT C: Full debate -->
+  <div class="card" id="card-c" onclick="selectCard('c')">
+    <div class="card-header">
+      <span class="card-label" style="color:#424878">Format C</span>
+      <span style="font-size:11px;color:#9498BC">Tranh luận 3 vòng</span>
+    </div>
+    <div class="card-body">
+      <div class="round-tab">
+        <span class="rtab active">Vòng 1</span>
+        <span class="rtab">Vòng 2</span>
+        <span class="rtab">Vòng 3</span>
+        <span class="rtab">Phán quyết</span>
+      </div>
+      <div class="bubble bubble-def">
+        <div class="bubble-role">⚔ Defender</div>
+        <div class="bubble-text">Claim đúng theo lý thuyết tối ưu lồi. Với hàm loss convex và lr → 0, GD hội tụ về global min (định lý Cauchy 1847).</div>
+      </div>
+      <div class="bubble bubble-cha">
+        <div class="bubble-role">🛡 Challenger</div>
+        <div class="bubble-text">Thực tế: loss của neural networks không convex. Defender đang nói điều kiện lý tưởng, không phản ánh ML hiện đại.</div>
+      </div>
+      <div class="judge-box">
+        <div class="judge-label">⚖ Judge — Phán quyết</div>
+        <div class="judge-text">Claim đúng trong điều kiện convex nhưng cần thêm qualifier. Điểm: <strong style="color:#4CAF7C">84/100</strong> — Supported với ghi chú.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Vote -->
+<div class="vote">
+  <div class="vote-title">📊 Câu hỏi nhanh — trả lời thật nhé</div>
+
+  <div class="vote-q">1. Format nào khiến bạn TIN TƯỞNG nhất vào kết quả?</div>
+  <div class="vote-options">
+    <button class="vote-btn" onclick="pick(this,'trust')">A — Chỉ điểm + verdict</button>
+    <button class="vote-btn" onclick="pick(this,'trust')">B — Tóm tắt + reviewers</button>
+    <button class="vote-btn" onclick="pick(this,'trust')">C — Tranh luận đầy đủ</button>
+  </div>
+
+  <div class="vote-q">2. Format nào bạn thực sự sẽ DÙNG hằng ngày?</div>
+  <div class="vote-options">
+    <button class="vote-btn" onclick="pick(this,'use')">A — Nhanh, gọn</button>
+    <button class="vote-btn" onclick="pick(this,'use')">B — Đủ detail, không dài</button>
+    <button class="vote-btn" onclick="pick(this,'use')">C — Muốn xem full quá trình</button>
+  </div>
+
+  <div class="vote-q">3. Nếu VeriAI là tool thật, bạn sẵn sàng trả bao nhiêu/tháng?</div>
+  <div class="vote-price">
+    <button class="price-btn" onclick="pick(this,'price')">$0 — Không trả</button>
+    <button class="price-btn" onclick="pick(this,'price')">$5–10</button>
+    <button class="price-btn" onclick="pick(this,'price')">$10–20</button>
+    <button class="price-btn" onclick="pick(this,'price')">$20–50</button>
+    <button class="price-btn" onclick="pick(this,'price')">$50+</button>
+  </div>
+
+  <div class="submit-row">
+    <button class="submit-btn" onclick="submitVote()">Gửi phản hồi →</button>
+    <span class="submit-note">Ẩn danh · 30 giây · giúp team cải thiện sản phẩm</span>
+  </div>
+</div>
+
+<!-- Result -->
+<div class="result-box" id="result">
+  <div class="result-title">🙏 Cảm ơn bạn!</div>
+  <div class="result-text" id="result-text"></div>
+</div>
+
+<script>
+  const picks = { trust: null, use: null, price: null };
+
+  function selectCard(id) {
+    ['a','b','c'].forEach(c => document.getElementById('card-' + c).classList.remove('selected'));
+    document.getElementById('card-' + id).classList.add('selected');
+  }
+
+  function pick(btn, group) {
+    const parent = btn.parentElement;
+    parent.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    picks[group] = btn.textContent;
+  }
+
+  function submitVote() {
+    if (!picks.trust || !picks.use || !picks.price) {
+      alert('Bạn chưa chọn hết 3 câu hỏi nhé!'); return;
+    }
+    const text = `
+      Bạn tin nhất: <strong>${picks.trust}</strong><br>
+      Bạn sẽ dùng: <strong>${picks.use}</strong><br>
+      Sẵn sàng trả: <strong>${picks.price}/tháng</strong><br><br>
+      Insight team cần biết: Nếu đa số chọn B hoặc C → format hiện tại của VeriAI đang đúng hướng.
+      Nếu đa số chọn A → team đang over-engineer, cần simplify UI.
+    `;
+    document.getElementById('result-text').innerHTML = text;
+    document.getElementById('result').classList.add('show');
+    document.querySelector('.vote').style.display = 'none';
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+  }
+</script>
+
+</body>
+</html>
